@@ -40,6 +40,7 @@ h1 span{color:var(--red)}
 .prizes li{display:flex;align-items:center;gap:.5em;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:.45em .9em .45em .55em;font-weight:700;font-size:clamp(14px,1.2vw,22px);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
 .i{width:1.5em;height:1.5em;flex:none;padding:.22em;border-radius:9px;background:var(--red);fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .bok{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;background:radial-gradient(18vmax 18vmax at 12% 18%,rgba(225,6,0,.16),transparent 70%),radial-gradient(14vmax 14vmax at 88% 80%,rgba(225,6,0,.12),transparent 70%),radial-gradient(10vmax 10vmax at 70% 12%,rgba(255,255,255,.05),transparent 70%)}
+#deco{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #gar{position:fixed;left:0;top:0;width:100%;height:70px;z-index:3;pointer-events:none}
 #gar .b{animation:bl 1.4s ease-in-out infinite}#gar .b2{animation-delay:.7s}
 @keyframes bl{50%{opacity:.25}}
@@ -63,7 +64,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
  main{padding-bottom:16px!important}
 }
 </style>
-<svg id="gar" aria-hidden="true"></svg>
+<svg id="deco" aria-hidden="true" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice"></svg><svg id="gar" aria-hidden="true"></svg>
 <main>
  <div id="ww"><canvas id="wheel" aria-label="Τροχός δώρων — πάτα για να γυρίσει" role="button" tabindex="0"></canvas></div>
  <section class="side">
@@ -91,6 +92,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
 .ov.won .rays{display:block}@keyframes rs{to{transform:rotate(360deg)}}
 .bi{width:clamp(56px,7vw,120px);height:clamp(56px,7vw,120px);padding:16px;border-radius:24px;background:var(--red);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.4em}
 .card.lose .bi{background:#2a2a2a}
+.pimg{display:block;margin:0 auto .3em;height:clamp(140px,26vh,300px);max-width:60vw;object-fit:contain}
 .card{position:relative;box-shadow:0 30px 120px rgba(225,6,0,.35);text-align:center;padding:5vh 6vw;border-radius:28px;background:#0d0d0d;border:3px solid var(--red);max-width:min(1000px,92vw);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 .card.lose{border-color:#444}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
@@ -179,6 +181,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
 {
 const $=s=>document.querySelector(s);
 const KEY='theweb-xmas-wheel-v2';
+const PIMG={coke:'',monster:''};
 const SHEET_URL='https://script.google.com/macros/s/AKfycbxWbQav3OXKuE5uu7mfH48WHDL2BVsxKmiTrNbvtZX8THIdK0nPi6pHwnwKlJpq9_WT/exec';
 const BUILTIN='data:image/png;base64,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';
 const COL={red:{bg:'#E10600',fg:'#fff'},black:{bg:'#141414',fg:'#fff'},white:{bg:'#F5F5F5',fg:'#0a0a0a'},deep:{bg:'#7A0000',fg:'#fff'}};
@@ -189,10 +192,10 @@ const svgI=(k,cls)=>ICO[k]?'<svg class="'+(cls||'i')+'" viewBox="0 0 24 24" aria
 const P2={};
 const DEF=()=>({
  slices:[
-  {label:'Coca-Cola Supercan Zero',weight:20,color:'white',icon:'can',win:true,stock:''},
+  {label:'Coca-Cola Supercan Zero',weight:20,color:'white',icon:'can',img:'coke',win:true,stock:''},
   {label:'Δεν κέρδισες αυτή τη φορά',weight:10,color:'black',icon:'snow',win:false,stock:''},
   {label:'Booster 1 ώρα',weight:15,color:'red',icon:'clock',win:true,stock:''},
-  {label:'Monster της επιλογής σου',weight:5,color:'deep',icon:'bolt',win:true,stock:''},
+  {label:'Monster της επιλογής σου',weight:5,color:'deep',icon:'bolt',img:'monster',win:true,stock:''},
   {label:'Coca-Cola Supercan Zero',weight:20,color:'white',icon:'can',win:true,stock:''},
   {label:'Δεν κέρδισες αυτή τη φορά',weight:10,color:'black',icon:'snow',win:false,stock:''},
   {label:'Booster 1 ώρα',weight:15,color:'red',icon:'clock',win:true,stock:''},
@@ -204,6 +207,7 @@ const DEF=()=>({
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.slices))S=Object.assign(DEF(),j)}catch(e){}
 S.lite=true;S.m3=1;
+S.slices.forEach(x=>{if(x.img==null)x.img=/coca/i.test(x.label)?'coke':/monster/i.test(x.label)?'monster':''});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){const m=$('#edM');if(m)m.textContent='Δεν αποθηκεύτηκε (πιθανώς πολύ μεγάλο logo).';return false}}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -276,11 +280,11 @@ function buildLayers(){
  dirty=true;if(typeof wake==='function')wake();
 }
 function draw(t){
- if(!off||!base)return;const step=Math.floor(t/(spin?90:800));
+ if(!off||!base)return;const step=0;
  if(!spin&&!dirty&&(ovOpen||(kick<.003&&step===lastStep)))return;lastStep=step;dirty=false;
  const c=ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,size,size);c.drawImage(base,0,0,size,size);
  c.save();c.translate(size/2,size/2+R*.04);
- const N=28;for(let i=0;i<N;i++){const a=i/N*TAU,on=(i+step)%2===0;c.beginPath();c.arc(Math.cos(a)*R*1.055,Math.sin(a)*R*1.055,R*.022,0,TAU);
+ const N=28;for(let i=0;i<N;i++){const a=i/N*TAU,on=true;c.beginPath();c.arc(Math.cos(a)*R*1.055,Math.sin(a)*R*1.055,R*.022,0,TAU);
   c.fillStyle=i%2?'#fff':'#ff2a1f';c.globalAlpha=on?1:.22;if(!S.lite){c.shadowColor=c.fillStyle;c.shadowBlur=on?R*.05:0}c.fill()}
  c.globalAlpha=1;c.shadowBlur=0;
  c.save();c.rotate(rot);c.drawImage(off,-R,-R,2*R,2*R);c.restore();c.restore();
@@ -315,7 +319,7 @@ function finish(i){
  S.history.unshift({t:now,l:s.label,w:!!s.win,c:code});S.history=S.history.slice(0,300);
  S.queue=(S.queue||[]).concat([{code:code,t:now,label:s.label,win:!!s.win,store:S.loc}]).slice(-500);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sendQ();
  $('#ovC').textContent='Κωδικός #'+code;
- const card=$('#card');card.className='card'+(s.win?'':' lose');$('#ov').classList.toggle('won',!!s.win);$('#ovI').innerHTML=svgI(s.icon,'bi');
+ const card=$('#card');card.className='card'+(s.win?'':' lose');$('#ov').classList.toggle('won',!!s.win);const ik=s.img||(/coca/i.test(s.label)?'coke':/monster/i.test(s.label)?'monster':'');$('#ovI').innerHTML=PIMG[ik]?'<img class="pimg" alt="" src="'+PIMG[ik]+'">':svgI(s.icon,'bi');
  if(s.win){$('#ovK').textContent='Κέρδισες!';$('#ovT').textContent=s.label;$('#ovS').textContent='Πες τον κωδικό στο μπαρ για να πάρεις το δώρο σου.';winSnd()}
  else{$('#ovK').textContent='Όχι αυτή τη φορά';$('#ovT').textContent=s.label;$('#ovS').textContent='Καλή τύχη την επόμενη! Καλές γιορτές από το the web.';loseSnd()}
  $('#ov').hidden=false;ovOpen=true;ovAt=performance.now();
@@ -329,6 +333,22 @@ let VW=0,VH=0;
 function gar(){const W=innerWidth,sp=Math.max(60,W/22),n=Math.ceil(W/sp)+1;let d='M0 8',b='';for(let i=0;i<n;i++){const x0=i*sp,x1=x0+sp;d+=' Q'+(x0+sp/2)+' 34 '+x1+' 8';const bx=x0+sp/2,by=21;
  b+='<rect x="'+(bx-3)+'" y="'+(by-2)+'" width="6" height="6" rx="1" fill="#333"/><ellipse cx="'+bx+'" cy="'+(by+12)+'" rx="6" ry="9" fill="'+(i%2?'#fff':'#ff2a1f')+'"/>'}
  $('#gar').innerHTML='<path d="'+d+'" fill="none" stroke="#222" stroke-width="2.5"/>'+b}
+function deco(){
+ let r=1234567;const rn=()=>(r=(r*16807)%2147483647)/2147483647;let o='';
+ o+='<path d="M0 1010 Q 300 960 640 1000 T 1280 990 T 1920 1000 V1080 H0Z" fill="#fff" opacity=".07"/><path d="M0 1045 Q 420 1010 900 1040 T 1920 1035 V1080 H0Z" fill="#fff" opacity=".1"/>';
+ for(let k=0;k<55;k++){const x=rn()*1920,y=rn()*940+60,z=2+rn()*7,a=.12+rn()*.22;if(x>1060&&x<1840&&y>190&&y<900)continue;
+  if(k%5===0){o+='<g transform="translate('+x.toFixed(0)+' '+y.toFixed(0)+')" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="'+a.toFixed(2)+'"><path d="M0 -'+(z*2)+'V'+(z*2)+'M-'+(z*1.7)+' -'+z+'L'+(z*1.7)+' '+z+'M-'+(z*1.7)+' '+z+'L'+(z*1.7)+' -'+z+'"/></g>'}
+  else o+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(z/2.5).toFixed(1)+'" fill="#fff" opacity="'+a.toFixed(2)+'"/>'}
+ const tree=(x,b,h)=>{let t='<rect x="'+(x-h*.045)+'" y="'+(b-h*.12)+'" width="'+(h*.09)+'" height="'+(h*.12)+'" fill="#2a1a10"/>';
+  for(let i=0;i<4;i++){const bot=b-h*.1-i*h*.19,top=bot-h*.36,hw=h*.36*(1-i*.21);
+   t+='<path d="M'+x+' '+top+' L'+(x+hw)+' '+bot+' L'+(x-hw)+' '+bot+'Z" fill="'+(i%2?'#13281b':'#0f2116')+'"/>';
+   t+='<path d="M'+x+' '+top+' L'+(x-hw)+' '+bot+'" stroke="#fff" stroke-opacity=".55" stroke-width="'+(h*.012)+'" stroke-linecap="round"/>';
+   for(let j=0;j<3;j++){const ox=x+(j-1)*hw*.55,oy=bot-h*.035-(j===1?h*.05:0);t+='<circle cx="'+ox.toFixed(1)+'" cy="'+oy.toFixed(1)+'" r="'+(h*.024)+'" fill="'+((i+j)%2?'#fff':'#E10600')+'"/>'}}
+  const sy=b-h*.1-3*h*.19-h*.36,sr=h*.06;let st='';for(let k=0;k<10;k++){const ang=-Math.PI/2+k*Math.PI/5,rr=k%2?sr*.45:sr;st+=(k?'L':'M')+(x+Math.cos(ang)*rr).toFixed(1)+' '+(sy+Math.sin(ang)*rr).toFixed(1)}
+  return t+'<path d="'+st+'Z" fill="#fff"/>'};
+ o+=tree(1815,1055,430)+tree(1625,1062,230)+tree(990,1068,190);
+ $('#deco').innerHTML=o;
+}
 function fitFx(){gar();VW=innerWidth;VH=innerHeight}
 
 /* ---------- loop: 60fps only while spinning, otherwise one frame every 0.8s ---------- */
@@ -338,9 +358,9 @@ function frame(t){
  if(spin){const p=Math.min(1,(t-spin.t0)/spin.dur),e=1-Math.pow(1-p,4);rot=spin.from+(spin.to-spin.from)*e;
   const k=idxAt(rot);if(k!==lastIdx){lastIdx=k;kick=.45;tone(1400,.03,'square',.035)}if(p>=1){rot=spin.to;const i=spin.i;finish(i)}}
  kick*=.82;draw(t);
- if(spin||kick>.003)requestAnimationFrame(frame);else idleT=setTimeout(()=>requestAnimationFrame(frame),800);
+ if(spin||kick>.003||dirty)requestAnimationFrame(frame);else idleT=1;
 }
-function wake(){if(idleT){clearTimeout(idleT);idleT=0;requestAnimationFrame(frame)}}
+function wake(){if(idleT){idleT=0;requestAnimationFrame(frame)}}
 
 /* ---------- sync to Google Sheet ---------- */
 let sending=false,lastErr='';
@@ -419,7 +439,7 @@ document.addEventListener('keydown',e=>{
 cv.addEventListener('click',act);$('#go').addEventListener('click',e=>{e.currentTarget.blur();act()});$('#ov').addEventListener('click',act);
 $('#bFs').addEventListener('click',fs);$('#bSnd').addEventListener('click',snd);$('#bSet').addEventListener('click',openSet);
 new ResizeObserver(resize).observe(ww);addEventListener('resize',fitFx);
-fitFx();loadLogo();renderSide();resize();setTimeout(sendQ,2000);
+deco();fitFx();loadLogo();renderSide();resize();setTimeout(sendQ,2000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build);
 requestAnimationFrame(frame);
 }
