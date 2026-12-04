@@ -98,9 +98,11 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
 .card.lose .k{color:#bbb}
 .card h2{margin:.15em 0;font-weight:900;font-size:clamp(36px,6vw,110px);line-height:1.02;text-wrap:balance}
 .card p{margin:.4em 0 0;color:#ccc;font-size:clamp(16px,1.8vw,30px)}
+.card .code{display:inline-block;margin:.5em 0 .1em;padding:.15em .7em;border-radius:14px;background:#fff;color:#000;font-weight:900;font-size:clamp(26px,3.4vw,60px);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.card.lose .code{background:#2a2a2a;color:#fff;font-size:clamp(18px,2vw,34px)}
 .card .hint{color:#777;font-size:clamp(13px,1.1vw,18px);margin-top:1.2em}
 </style>
-<div class="ov" id="ov" hidden><div class="card" id="card"><div id="ovI"></div><p class="k" id="ovK"></p><h2 id="ovT"></h2><p id="ovS"></p><p class="hint">Πάτα 1 ή OK για συνέχεια</p></div></div>
+<div class="ov" id="ov" hidden><div class="card" id="card"><div id="ovI"></div><p class="k" id="ovK"></p><h2 id="ovT"></h2><p class="code" id="ovC"></p><p id="ovS"></p><p class="hint">Πάτα 1 ή OK για συνέχεια</p></div></div>
 
 <style>
 .md{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -156,6 +158,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
    <label>Υπότιτλος<input type="text" data-k="sub"></label>
    <label>Σημείωση κάτω από το κουμπί<input type="text" data-k="note"></label>
    <label>Κατάστημα<input type="text" data-k="loc"></label>
+   <label style="grid-column:1/-1">Σύνδεσμος Google Sheet (Apps Script, τελειώνει σε /exec)<input type="text" data-k="sheetUrl" placeholder="https://script.google.com/macros/s/…/exec"><span id="syncS" style="color:#9a9a9a"></span></label>
    <label>Άλλο logo (PNG/SVG/JPG)<input type="file" id="logoF" accept="image/*"></label>
    <label>&nbsp;<button class="btn" id="logoX" type="button">Επαναφορά logo THE WEB</button></label>
    <label class="tg"><input type="checkbox" data-k="sizeByWeight">Μέγεθος κομματιών ανάλογο με την πιθανότητα</label>
@@ -173,6 +176,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
 {
 const $=s=>document.querySelector(s);
 const KEY='theweb-xmas-wheel-v2';
+const SHEET_URL='';
 const BUILTIN='data:image/png;base64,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';
 const COL={red:{bg:'#E10600',fg:'#fff'},black:{bg:'#141414',fg:'#fff'},white:{bg:'#F5F5F5',fg:'#0a0a0a'},deep:{bg:'#7A0000',fg:'#fff'}};
 const CN={red:'Κόκκινο',black:'Μαύρο',white:'Λευκό',deep:'Μπορντό'};
@@ -192,7 +196,7 @@ const DEF=()=>({
   {label:'Monster της επιλογής σου',weight:5,color:'deep',icon:'bolt',win:true,stock:''}
  ],
  title:'Χριστουγεννιάτικος Τροχός',sub:'Γύρνα τον τροχό και κέρδισε δώρα!',note:'Ρώτα το προσωπικό για τους όρους συμμετοχής.',loc:'Εύοσμος',
- sizeByWeight:false,sound:true,lite:true,m3:1,pin:'2512',logo:null,history:[]
+ sizeByWeight:false,sound:true,lite:true,m3:1,seq:0,queue:[],sheetUrl:'',pin:'2512',logo:null,history:[]
 });
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.slices))S=Object.assign(DEF(),j)}catch(e){}
@@ -303,9 +307,12 @@ function start(){
 function finish(i){
  const s=S.slices[i];spin=null;$('#go').disabled=false;
  let stk=false;if(s.win&&s.stock!==''&&s.stock!=null&&+s.stock>0){const v=+s.stock-1;stk=true;S.slices.forEach(x=>{if(x.label===s.label)x.stock=v})}
- S.history.unshift({t:Date.now(),l:s.label,w:!!s.win});S.history=S.history.slice(0,300);
+ S.seq=(+S.seq||0)+1;const code=String(S.seq).padStart(4,'0'),now=Date.now();
+ S.history.unshift({t:now,l:s.label,w:!!s.win,c:code});S.history=S.history.slice(0,300);
+ S.queue=(S.queue||[]).concat([{code:code,t:now,label:s.label,win:!!s.win,store:S.loc}]).slice(-500);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sendQ();
+ $('#ovC').textContent='Κωδικός #'+code;
  const card=$('#card');card.className='card'+(s.win?'':' lose');$('#ov').classList.toggle('won',!!s.win);$('#ovI').innerHTML=svgI(s.icon,'bi');
- if(s.win){$('#ovK').textContent='Κέρδισες!';$('#ovT').textContent=s.label;$('#ovS').textContent='Δείξε την οθόνη στο ταμείο για να πάρεις το δώρο σου.';winSnd()}
+ if(s.win){$('#ovK').textContent='Κέρδισες!';$('#ovT').textContent=s.label;$('#ovS').textContent='Πες τον κωδικό στο μπαρ για να πάρεις το δώρο σου.';winSnd()}
  else{$('#ovK').textContent='Όχι αυτή τη φορά';$('#ovT').textContent=s.label;$('#ovS').textContent='Καλή τύχη την επόμενη! Καλές γιορτές από το the web.';loseSnd()}
  $('#ov').hidden=false;ovOpen=true;ovAt=performance.now();
  setTimeout(()=>{save();if(stk){build();renderSide()}},S.lite?1500:50);clearTimeout(finish.tm);finish.tm=setTimeout(closeOv,15000);
@@ -331,6 +338,18 @@ function frame(t){
 }
 function wake(){if(idleT){clearTimeout(idleT);idleT=0;requestAnimationFrame(frame)}}
 
+/* ---------- sync to Google Sheet ---------- */
+let sending=false;
+function sheetUrl(){return (S.sheetUrl||SHEET_URL||'').trim()}
+function syncTxt(){const el=$('#syncS');if(!el)return;const q=(S.queue||[]).length;el.textContent=!sheetUrl()?'Δεν έχει οριστεί σύνδεσμος Google Sheet.':q?('Σε αναμονή για αποστολή: '+q):'Όλα τα γυρίσματα έχουν σταλεί στο Google Sheet.'}
+function sendQ(){
+ const u=sheetUrl();if(!u||sending||!(S.queue||[]).length||!window.fetch)return syncTxt();
+ sending=true;const item=S.queue[0];
+ fetch(u,{method:'POST',mode:'no-cors',body:JSON.stringify(item)}).then(()=>{S.queue=S.queue.filter(x=>x.code!==item.code);save();sending=false;syncTxt();if(S.queue.length)setTimeout(sendQ,300)})
+ .catch(()=>{sending=false;syncTxt()});
+}
+setInterval(sendQ,30000);
+
 /* ---------- settings ---------- */
 function openSet(){if(spin)return;closeOv();setOpen=true;$('#md').hidden=false;$('#pinV').hidden=false;$('#edV').hidden=true;$('#pinI').value='';$('#pinM').textContent='';setTimeout(()=>$('#pinI').focus(),50)}
 function closeSet(){setOpen=false;$('#md').hidden=true;cv.focus()}
@@ -350,10 +369,10 @@ function renderEd(){
  document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k]??''});
  renderHist();
 }
-function renderHist(){
+function renderHist(){syncTxt();
  const d=new Date();d.setHours(0,0,0,0);const today=S.history.filter(h=>h.t>=+d),m={};today.forEach(h=>m[h.l]=(m[h.l]||0)+1);
  $('#cnt').innerHTML='<span>Γυρίσματα σήμερα: <b>'+today.length+'</b></span>'+Object.keys(m).map(k=>'<span>'+esc(k)+': <b>'+m[k]+'</b></span>').join('');
- $('#hist').innerHTML=S.history.length?S.history.slice(0,100).map(h=>{const t=new Date(h.t);return '<tr><td>'+t.toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit'})+' '+t.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})+'</td><td>'+(h.w?'🎁 ':'')+esc(h.l)+'</td></tr>'}).join(''):'<tr><td></td><td style="color:#777">Κανένα γύρισμα ακόμα.</td></tr>';
+ $('#hist').innerHTML=S.history.length?S.history.slice(0,100).map(h=>{const t=new Date(h.t);return '<tr><td>'+t.toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit'})+' '+t.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})+'</td><td>'+(h.c?'#'+esc(h.c):'')+'</td><td>'+(h.w?'🎁 ':'')+esc(h.l)+'</td></tr>'}).join(''):'<tr><td></td><td style="color:#777">Κανένα γύρισμα ακόμα.</td></tr>';
 }
 function changed(full){save();build();renderSide();if(full)renderEd();else{const P=pcts();document.querySelectorAll('#rows .pct').forEach((e,i)=>e.textContent=P[i].toFixed(1)+'%')}}
 $('#pinF').addEventListener('submit',e=>{e.preventDefault();if($('#pinI').value===String(S.pin)){$('#pinV').hidden=true;$('#edV').hidden=false;$('#pinN').value='';$('#edM').textContent='';renderEd()}else $('#pinM').textContent='Λάθος PIN.'});
@@ -365,7 +384,7 @@ $('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  if(a==='del'){if(L.length<=2){$('#edM').textContent='Χρειάζονται τουλάχιστον 2 κομμάτια.';return}L.splice(i,1)}
  if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];changed(true)});
 $('#add').addEventListener('click',()=>{if(S.slices.length>=16){$('#edM').textContent='Μέχρι 16 κομμάτια.';return}S.slices.push({label:'Νέο δώρο',weight:5,color:'red',icon:'gift',win:true,stock:''});changed(true)});
-document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:el.value;changed(false);if(k==='lite'){resize();fitFx()}}));
+document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:el.value;changed(false);if(k==='sheetUrl')sendQ();if(k==='lite'){resize();fitFx()}}));
 $('#pinN').addEventListener('change',e=>{const v=e.target.value.trim();if(/^\d{4,8}$/.test(v)){S.pin=v;save();$('#edM').textContent='Το PIN άλλαξε.'}else $('#edM').textContent='Το PIN θέλει 4–8 ψηφία.'});
 $('#logoF').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
  const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k)||600;c.height=Math.round(im.height*k)||600;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
@@ -387,7 +406,7 @@ document.addEventListener('keydown',e=>{
 cv.addEventListener('click',act);$('#go').addEventListener('click',e=>{e.currentTarget.blur();act()});$('#ov').addEventListener('click',act);
 $('#bFs').addEventListener('click',fs);$('#bSnd').addEventListener('click',snd);$('#bSet').addEventListener('click',openSet);
 new ResizeObserver(resize).observe(ww);addEventListener('resize',fitFx);
-fitFx();loadLogo();renderSide();resize();
+fitFx();loadLogo();renderSide();resize();setTimeout(sendQ,2000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build);
 requestAnimationFrame(frame);
 }
