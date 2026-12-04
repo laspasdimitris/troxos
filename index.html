@@ -160,7 +160,6 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
    <label>&nbsp;<button class="btn" id="logoX" type="button">Επαναφορά logo THE WEB</button></label>
    <label class="tg"><input type="checkbox" data-k="sizeByWeight">Μέγεθος κομματιών ανάλογο με την πιθανότητα</label>
    <label class="tg"><input type="checkbox" data-k="sound">Ήχοι</label>
-   <label class="tg"><input type="checkbox" data-k="lite">Ελαφριά λειτουργία (για αργές TV)</label>
    <label>Νέο PIN (4+ ψηφία)<input type="password" inputmode="numeric" id="pinN" autocomplete="off"></label>
   </div>
   <div class="msg" id="edM"></div>
@@ -198,7 +197,7 @@ const DEF=()=>({
 });
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.slices))S=Object.assign(DEF(),j)}catch(e){}
-if(!S.m3){S.lite=true;S.m3=1}
+S.lite=true;S.m3=1;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){const m=$('#edM');if(m)m.textContent='Δεν αποθηκεύτηκε (πιθανώς πολύ μεγάλο logo).';return false}}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
