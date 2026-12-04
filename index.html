@@ -9,7 +9,7 @@
 <style>
 /* VOICE: gaming-store TV screen, loud but clean, festive without kitsch
    IDEA: a real prize wheel in a black cabinet with marquee bulbs
-   PICTURE: the wheel itself, huge, with blinking red/white rim lights and snowfall
+   PICTURE: the wheel itself, huge, with blinking red/white rim lights
    COLOUR and TYPE: THE WEB black base, red #E10600, white; Commissioner 500–900
    LAYOUT: wheel left (16:9 TV), title + prizes + call to action right; stacks on portrait */
 :root{color-scheme:dark;--bg:#070707;--ink:#fff;--red:#E10600;--mut:#9a9a9a;--line:#262626;--pan:#111}
@@ -63,7 +63,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
  main{padding-bottom:16px!important}
 }
 </style>
-<div class="bok"></div><canvas id="snow"></canvas><svg id="gar" aria-hidden="true"></svg>
+<svg id="gar" aria-hidden="true"></svg>
 <main>
  <div id="ww"><canvas id="wheel" aria-label="Τροχός δώρων — πάτα για να γυρίσει" role="button" tabindex="0"></canvas></div>
  <section class="side">
@@ -100,7 +100,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
 .card p{margin:.4em 0 0;color:#ccc;font-size:clamp(16px,1.8vw,30px)}
 .card .hint{color:#777;font-size:clamp(13px,1.1vw,18px);margin-top:1.2em}
 </style>
-<div class="ov" id="ov" hidden><div class="rays"></div><div class="card" id="card"><div id="ovI"></div><p class="k" id="ovK"></p><h2 id="ovT"></h2><p id="ovS"></p><p class="hint">Πάτα 1 ή OK για συνέχεια</p></div></div>
+<div class="ov" id="ov" hidden><div class="card" id="card"><div id="ovI"></div><p class="k" id="ovK"></p><h2 id="ovT"></h2><p id="ovS"></p><p class="hint">Πάτα 1 ή OK για συνέχεια</p></div></div>
 
 <style>
 .md{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -168,7 +168,6 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
   <div class="hist"><table><tbody id="hist"></tbody></table></div>
  </div>
 </div>
-<canvas id="fx"></canvas>
 
 <script>
 {
@@ -267,10 +266,10 @@ function buildLayers(){
  c.lineWidth=R*.018;c.strokeStyle='#fff';c.stroke();c.beginPath();c.arc(0,0,hr*.86,0,TAU);c.strokeStyle='#E10600';c.lineWidth=R*.01;c.stroke();
  if(logoImg){const k=Math.min(hr*1.35/logoImg.width,hr*1.1/logoImg.height);c.drawImage(logoImg,-logoImg.width*k/2,-logoImg.height*k/2,logoImg.width*k,logoImg.height*k)}
  else{let f=hr*.5;c.font='900 '+f+'px Commissioner,sans-serif';const w=c.measureText('the web').width;if(w>hr*1.5){f*=hr*1.5/w;c.font='900 '+f+'px Commissioner,sans-serif'}c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText('the web',0,0)}
- dirty=true;
+ dirty=true;if(typeof wake==='function')wake();
 }
 function draw(t){
- if(!off||!base)return;const step=Math.floor(t/(spin?90:500));
+ if(!off||!base)return;const step=Math.floor(t/(spin?90:800));
  if(!spin&&!dirty&&(ovOpen||(kick<.003&&step===lastStep)))return;lastStep=step;dirty=false;
  const c=ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,size,size);c.drawImage(base,0,0,size,size);
  c.save();c.translate(size/2,size/2+R*.04);
@@ -299,46 +298,38 @@ function pick(){const w=S.slices.map(s=>s.stock===0?0:Math.max(0,+s.weight||0)),
 function start(){
  if(spin||ovOpen||setOpen||!S.slices.length)return;const i=pick();if(i<0){$('#nt').textContent='Δεν υπάρχουν διαθέσιμα δώρα, έλεγξε τις ρυθμίσεις.';return}
  const g=geom()[i],fr=.15+rnd()*.7,want=-Math.PI/2-(g.start+g.arc*fr),delta=norm(want-rot),turns=6+Math.floor(rnd()*3);
- spin={from:rot,to:rot+turns*TAU+delta,t0:performance.now(),dur:6800+rnd()*1200,i};lastIdx=idxAt(rot);$('#go').disabled=true;tone(220,.08);
+ spin={from:rot,to:rot+turns*TAU+delta,t0:performance.now(),dur:6800+rnd()*1200,i};wake();lastIdx=idxAt(rot);$('#go').disabled=true;tone(220,.08);
 }
 function finish(i){
  const s=S.slices[i];spin=null;$('#go').disabled=false;
  let stk=false;if(s.win&&s.stock!==''&&s.stock!=null&&+s.stock>0){const v=+s.stock-1;stk=true;S.slices.forEach(x=>{if(x.label===s.label)x.stock=v})}
  S.history.unshift({t:Date.now(),l:s.label,w:!!s.win});S.history=S.history.slice(0,300);
  const card=$('#card');card.className='card'+(s.win?'':' lose');$('#ov').classList.toggle('won',!!s.win);$('#ovI').innerHTML=svgI(s.icon,'bi');
- if(s.win){$('#ovK').textContent='Κέρδισες!';$('#ovT').textContent=s.label;$('#ovS').textContent='Δείξε την οθόνη στο ταμείο για να πάρεις το δώρο σου.';winSnd();if(!S.lite)boom()}
+ if(s.win){$('#ovK').textContent='Κέρδισες!';$('#ovT').textContent=s.label;$('#ovS').textContent='Δείξε την οθόνη στο ταμείο για να πάρεις το δώρο σου.';winSnd()}
  else{$('#ovK').textContent='Όχι αυτή τη φορά';$('#ovT').textContent=s.label;$('#ovS').textContent='Καλή τύχη την επόμενη! Καλές γιορτές από το the web.';loseSnd()}
  $('#ov').hidden=false;ovOpen=true;ovAt=performance.now();
  setTimeout(()=>{save();if(stk){build();renderSide()}},S.lite?1500:50);clearTimeout(finish.tm);finish.tm=setTimeout(closeOv,15000);
 }
-function closeOv(){if(!ovOpen)return;$('#ov').hidden=true;ovOpen=false;parts.length=0}
+function closeOv(){if(!ovOpen)return;$('#ov').hidden=true;ovOpen=false;dirty=true;wake()}
 function act(){if(ovOpen){if(performance.now()-ovAt>900)closeOv()}else start()}
 
-/* ---------- snow + confetti ---------- */
-const sc=$('#snow'),sx=sc.getContext('2d'),fc=$('#fx'),fx=fc.getContext('2d');let VW=0,VH=0;
-const flakes=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,v:.02+Math.random()*.05,d:Math.random()*TAU}));
-const parts=[];
+/* ---------- garland ---------- */
+let VW=0,VH=0;
 function gar(){const W=innerWidth,sp=Math.max(60,W/22),n=Math.ceil(W/sp)+1;let d='M0 8',b='';for(let i=0;i<n;i++){const x0=i*sp,x1=x0+sp;d+=' Q'+(x0+sp/2)+' 34 '+x1+' 8';const bx=x0+sp/2,by=21;
- b+='<g class="b'+(i%2?' b2':'')+'"><rect x="'+(bx-3)+'" y="'+(by-2)+'" width="6" height="6" rx="1" fill="#333"/><ellipse cx="'+bx+'" cy="'+(by+12)+'" rx="6" ry="9" fill="'+(i%2?'#fff':'#ff2a1f')+'" style="filter:drop-shadow(0 0 8px '+(i%2?'#fff':'#ff2a1f')+')"/></g>'}
+ b+='<rect x="'+(bx-3)+'" y="'+(by-2)+'" width="6" height="6" rx="1" fill="#333"/><ellipse cx="'+bx+'" cy="'+(by+12)+'" rx="6" ry="9" fill="'+(i%2?'#fff':'#ff2a1f')+'"/>'}
  $('#gar').innerHTML='<path d="'+d+'" fill="none" stroke="#222" stroke-width="2.5"/>'+b}
-function fitFx(){gar();VW=innerWidth;VH=innerHeight;const d=S.lite?1:Math.min(2,devicePixelRatio||1);for(const c of[sc,fc]){c.width=VW*d;c.height=VH*d}sx.setTransform(d,0,0,d,0,0);fx.setTransform(d,0,0,d,0,0)}
-function boom(){for(let k=0;k<(S.lite?70:220);k++){const a=rnd()*TAU,v=4+rnd()*10;parts.push({x:VW/2,y:VH*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,r:rnd()*TAU,vr:(rnd()-.5)*.4,s:6+rnd()*8,c:rnd()<.55?'#E10600':'#fff',l:1})}}
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fitFx(){gar();VW=innerWidth;VH=innerHeight}
 
-/* ---------- loop ---------- */
-let prev=performance.now();
+/* ---------- loop: 60fps only while spinning, otherwise one frame every 0.8s ---------- */
+let idleT=0;
 function frame(t){
- const dt=Math.min(.05,(t-prev)/1000);prev=t;
+ idleT=0;
  if(spin){const p=Math.min(1,(t-spin.t0)/spin.dur),e=1-Math.pow(1-p,4);rot=spin.from+(spin.to-spin.from)*e;
   const k=idxAt(rot);if(k!==lastIdx){lastIdx=k;kick=.45;tone(1400,.03,'square',.035)}if(p>=1){rot=spin.to;const i=spin.i;finish(i)}}
  kick*=.82;draw(t);
- const sn=!still&&!S.lite;if(sn||snowOn){sx.clearRect(0,0,VW,VH);snowOn=sn}sx.fillStyle='rgba(255,255,255,.55)';
- if(sn)for(const f of flakes){f.y+=f.v*dt*2;f.d+=dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}sx.beginPath();sx.arc(f.x*VW+Math.sin(f.d)*12,f.y*VH,f.r,0,TAU);sx.fill()}
- if(parts.length||fxOn){fx.clearRect(0,0,VW,VH);fxOn=parts.length>0}
- for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=.25;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.006;if(p.l<=0||p.y>VH+20){parts.splice(i,1);continue}
-  fx.save();fx.translate(p.x,p.y);fx.rotate(p.r);fx.globalAlpha=Math.min(1,p.l*2);fx.fillStyle=p.c;fx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);fx.restore()}
- requestAnimationFrame(frame);
+ if(spin||kick>.003)requestAnimationFrame(frame);else idleT=setTimeout(()=>requestAnimationFrame(frame),800);
 }
+function wake(){if(idleT){clearTimeout(idleT);idleT=0;requestAnimationFrame(frame)}}
 
 /* ---------- settings ---------- */
 function openSet(){if(spin)return;closeOv();setOpen=true;$('#md').hidden=false;$('#pinV').hidden=false;$('#edV').hidden=true;$('#pinI').value='';$('#pinM').textContent='';setTimeout(()=>$('#pinI').focus(),50)}
