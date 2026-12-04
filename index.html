@@ -166,7 +166,10 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
    <label>Νέο PIN (4+ ψηφία)<input type="password" inputmode="numeric" id="pinN" autocomplete="off"></label>
   </div>
   <div class="msg" id="edM"></div>
-  <div class="hd"><h4>Σήμερα & ιστορικό</h4><div style="display:flex;gap:8px"><button class="btn" id="dflt">Επαναφορά αρχικών δώρων</button><button class="btn" id="hClr">Καθαρισμός ιστορικού</button></div></div>
+  <h4>Στατιστικά από την έναρξη</h4>
+  <div class="cnt" id="stT"></div>
+  <div class="hist" style="max-height:none;margin-bottom:10px"><table><thead><tr><td>Αποτέλεσμα</td><td style="text-align:right">Φορές</td><td style="text-align:right">Πραγματικό %</td><td style="text-align:right">Ρυθμισμένο %</td></tr></thead><tbody id="stB"></tbody></table></div>
+  <div class="hd"><h4>Σήμερα & ιστορικό</h4><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="dflt">Επαναφορά αρχικών δώρων</button><button class="btn" id="rst" style="border-color:#E10600;color:#ff6b6b">Μηδενισμός για έναρξη</button></div></div>
   <div class="cnt" id="cnt"></div>
   <div class="hist"><table><tbody id="hist"></tbody></table></div>
  </div>
@@ -196,7 +199,7 @@ const DEF=()=>({
   {label:'Monster της επιλογής σου',weight:5,color:'deep',icon:'bolt',win:true,stock:''}
  ],
  title:'Χριστουγεννιάτικος Τροχός',sub:'Γύρνα τον τροχό και κέρδισε δώρα!',note:'Ρώτα το προσωπικό για τους όρους συμμετοχής.',loc:'Εύοσμος',
- sizeByWeight:false,sound:true,lite:true,m3:1,seq:0,queue:[],sheetUrl:'',pin:'2512',logo:null,history:[]
+ sizeByWeight:false,sound:true,lite:true,m3:1,seq:0,queue:[],sheetUrl:'',stats:{since:0,n:0,by:{}},pin:'2512',logo:null,history:[]
 });
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.slices))S=Object.assign(DEF(),j)}catch(e){}
@@ -307,6 +310,7 @@ function start(){
 function finish(i){
  const s=S.slices[i];spin=null;$('#go').disabled=false;
  let stk=false;if(s.win&&s.stock!==''&&s.stock!=null&&+s.stock>0){const v=+s.stock-1;stk=true;S.slices.forEach(x=>{if(x.label===s.label)x.stock=v})}
+ const st=S.stats&&S.stats.by?S.stats:(S.stats={since:Date.now(),n:0,by:{}});if(!st.since)st.since=Date.now();st.n++;st.by[s.label]=(st.by[s.label]||0)+1;
  S.seq=(+S.seq||0)+1;const code=String(S.seq).padStart(4,'0'),now=Date.now();
  S.history.unshift({t:now,l:s.label,w:!!s.win,c:code});S.history=S.history.slice(0,300);
  S.queue=(S.queue||[]).concat([{code:code,t:now,label:s.label,win:!!s.win,store:S.loc}]).slice(-500);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sendQ();
@@ -370,6 +374,12 @@ function renderEd(){
  renderHist();
 }
 function renderHist(){syncTxt();
+ const st=S.stats||{n:0,by:{}},P=pcts(),set={},win={};S.slices.forEach((x,i)=>{set[x.label]=(set[x.label]||0)+P[i];if(x.win)win[x.label]=1});
+ let w=0;for(const k in st.by)if(win[k])w+=st.by[k];
+ const since=st.since?new Date(st.since).toLocaleString('el-GR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+ $('#stT').innerHTML='<span>Από: <b>'+since+'</b></span><span>Γυρίσματα: <b>'+st.n+'</b></span><span>Δώρα που δόθηκαν: <b>'+w+'</b></span><span>Ποσοστό νίκης: <b>'+(st.n?(w/st.n*100).toFixed(1):'0.0')+'%</b></span>';
+ const keys=Object.keys(Object.assign({},set,st.by));
+ $('#stB').innerHTML=keys.map(k=>{const n=st.by[k]||0;return '<tr><td>'+(win[k]?'🎁 ':'')+esc(k)+'</td><td style="text-align:right">'+n+'</td><td style="text-align:right">'+(st.n?(n/st.n*100).toFixed(1):'0.0')+'%</td><td style="text-align:right">'+(set[k]!=null?set[k].toFixed(1)+'%':'—')+'</td></tr>'}).join('');
  const d=new Date();d.setHours(0,0,0,0);const today=S.history.filter(h=>h.t>=+d),m={};today.forEach(h=>m[h.l]=(m[h.l]||0)+1);
  $('#cnt').innerHTML='<span>Γυρίσματα σήμερα: <b>'+today.length+'</b></span>'+Object.keys(m).map(k=>'<span>'+esc(k)+': <b>'+m[k]+'</b></span>').join('');
  $('#hist').innerHTML=S.history.length?S.history.slice(0,100).map(h=>{const t=new Date(h.t);return '<tr><td>'+t.toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit'})+' '+t.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})+'</td><td>'+(h.c?'#'+esc(h.c):'')+'</td><td>'+(h.w?'🎁 ':'')+esc(h.l)+'</td></tr>'}).join(''):'<tr><td></td><td style="color:#777">Κανένα γύρισμα ακόμα.</td></tr>';
@@ -390,7 +400,9 @@ $('#logoF').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return
  const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k)||600;c.height=Math.round(im.height*k)||600;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  S.logo=c.toDataURL('image/png');if(!save()){S.logo=null}loadLogo();renderSide()};im.src=r.result};r.readAsDataURL(f)});
 $('#logoX').addEventListener('click',()=>{S.logo=null;save();loadLogo();renderSide();build()});
-$('#hClr').addEventListener('click',()=>{S.history=[];save();renderHist()});
+let rstAt=0;
+$('#rst').addEventListener('click',()=>{const b=$('#rst');if(Date.now()-rstAt>5000){rstAt=Date.now();b.textContent='Σίγουρα; Πάτα ξανά για μηδενισμό';setTimeout(()=>{b.textContent='Μηδενισμός για έναρξη'},5000);return}
+ rstAt=0;S.seq=0;S.history=[];S.queue=[];S.stats={since:Date.now(),n:0,by:{}};save();b.textContent='Μηδενισμός για έναρξη';$('#edM').textContent='Έγινε μηδενισμός. Ο επόμενος κωδικός θα είναι #0001. Μηδένισε και το Google Sheet από το μενού «Τροχός».';renderHist()});
 $('#dflt').addEventListener('click',()=>{S.slices=DEF().slices;changed(true)});
 
 /* ---------- input ---------- */
