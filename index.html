@@ -43,7 +43,7 @@ h1 span{color:var(--red)}
 #gar{position:fixed;left:0;top:0;width:100%;height:70px;z-index:3;pointer-events:none}
 #gar .b{animation:bl 1.4s ease-in-out infinite}#gar .b2{animation-delay:.7s}
 @keyframes bl{50%{opacity:.25}}
-.lite #gar ellipse{filter:none!important}.lite #gar .b{animation:none}.lite .bok{display:none}.lite .cta{animation:none}.lite .ov{backdrop-filter:none}
+.lite #gar ellipse{filter:none!important}.lite #gar .b{animation:none}.lite .bok{display:none}.lite .cta{animation:none}.lite .ov{backdrop-filter:none;background:rgba(0,0,0,.85)}.lite .ov .rays{display:none!important}.lite .card{box-shadow:none;animation-duration:.25s}
 .cta{display:inline-flex;align-items:center;gap:.7em;align-self:flex-start;background:var(--red);color:#fff;border:0;border-radius:16px;padding:.7em 1.3em;font-weight:900;font-size:clamp(20px,2vw,36px);cursor:pointer;animation:pulse 1.6s ease-in-out infinite;box-shadow:0 0 0 0 rgba(225,6,0,.6)}
 .cta kbd{background:#fff;color:#000;border-radius:8px;padding:.05em .45em;font:inherit;font-size:.8em}
 .cta[disabled]{animation:none;opacity:.55;cursor:default}
@@ -272,7 +272,7 @@ function buildLayers(){
 }
 function draw(t){
  if(!off||!base)return;const step=Math.floor(t/(spin?90:500));
- if(!spin&&kick<.003&&step===lastStep&&!dirty)return;lastStep=step;dirty=false;
+ if(!spin&&!dirty&&(ovOpen||(kick<.003&&step===lastStep)))return;lastStep=step;dirty=false;
  const c=ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,size,size);c.drawImage(base,0,0,size,size);
  c.save();c.translate(size/2,size/2+R*.04);
  const N=28;for(let i=0;i<N;i++){const a=i/N*TAU,on=(i+step)%2===0;c.beginPath();c.arc(Math.cos(a)*R*1.055,Math.sin(a)*R*1.055,R*.022,0,TAU);
@@ -304,12 +304,13 @@ function start(){
 }
 function finish(i){
  const s=S.slices[i];spin=null;$('#go').disabled=false;
- if(s.win&&s.stock!==''&&s.stock!=null&&+s.stock>0){const v=+s.stock-1;S.slices.forEach(x=>{if(x.label===s.label)x.stock=v})}
- S.history.unshift({t:Date.now(),l:s.label,w:!!s.win});S.history=S.history.slice(0,300);save();build();renderSide();
+ let stk=false;if(s.win&&s.stock!==''&&s.stock!=null&&+s.stock>0){const v=+s.stock-1;stk=true;S.slices.forEach(x=>{if(x.label===s.label)x.stock=v})}
+ S.history.unshift({t:Date.now(),l:s.label,w:!!s.win});S.history=S.history.slice(0,300);
  const card=$('#card');card.className='card'+(s.win?'':' lose');$('#ov').classList.toggle('won',!!s.win);$('#ovI').innerHTML=svgI(s.icon,'bi');
- if(s.win){$('#ovK').textContent='Κέρδισες!';$('#ovT').textContent=s.label;$('#ovS').textContent='Δείξε την οθόνη στο ταμείο για να πάρεις το δώρο σου.';winSnd();boom()}
+ if(s.win){$('#ovK').textContent='Κέρδισες!';$('#ovT').textContent=s.label;$('#ovS').textContent='Δείξε την οθόνη στο ταμείο για να πάρεις το δώρο σου.';winSnd();if(!S.lite)boom()}
  else{$('#ovK').textContent='Όχι αυτή τη φορά';$('#ovT').textContent=s.label;$('#ovS').textContent='Καλή τύχη την επόμενη! Καλές γιορτές από το the web.';loseSnd()}
- $('#ov').hidden=false;ovOpen=true;ovAt=performance.now();clearTimeout(finish.tm);finish.tm=setTimeout(closeOv,15000);
+ $('#ov').hidden=false;ovOpen=true;ovAt=performance.now();
+ setTimeout(()=>{save();if(stk){build();renderSide()}},S.lite?1500:50);clearTimeout(finish.tm);finish.tm=setTimeout(closeOv,15000);
 }
 function closeOv(){if(!ovOpen)return;$('#ov').hidden=true;ovOpen=false;parts.length=0}
 function act(){if(ovOpen){if(performance.now()-ovAt>900)closeOv()}else start()}
@@ -321,7 +322,7 @@ const parts=[];
 function gar(){const W=innerWidth,sp=Math.max(60,W/22),n=Math.ceil(W/sp)+1;let d='M0 8',b='';for(let i=0;i<n;i++){const x0=i*sp,x1=x0+sp;d+=' Q'+(x0+sp/2)+' 34 '+x1+' 8';const bx=x0+sp/2,by=21;
  b+='<g class="b'+(i%2?' b2':'')+'"><rect x="'+(bx-3)+'" y="'+(by-2)+'" width="6" height="6" rx="1" fill="#333"/><ellipse cx="'+bx+'" cy="'+(by+12)+'" rx="6" ry="9" fill="'+(i%2?'#fff':'#ff2a1f')+'" style="filter:drop-shadow(0 0 8px '+(i%2?'#fff':'#ff2a1f')+')"/></g>'}
  $('#gar').innerHTML='<path d="'+d+'" fill="none" stroke="#222" stroke-width="2.5"/>'+b}
-function fitFx(){gar();VW=innerWidth;VH=innerHeight;const d=Math.min(2,devicePixelRatio||1);for(const c of[sc,fc]){c.width=VW*d;c.height=VH*d}sx.setTransform(d,0,0,d,0,0);fx.setTransform(d,0,0,d,0,0)}
+function fitFx(){gar();VW=innerWidth;VH=innerHeight;const d=S.lite?1:Math.min(2,devicePixelRatio||1);for(const c of[sc,fc]){c.width=VW*d;c.height=VH*d}sx.setTransform(d,0,0,d,0,0);fx.setTransform(d,0,0,d,0,0)}
 function boom(){for(let k=0;k<(S.lite?70:220);k++){const a=rnd()*TAU,v=4+rnd()*10;parts.push({x:VW/2,y:VH*.42,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6,r:rnd()*TAU,vr:(rnd()-.5)*.4,s:6+rnd()*8,c:rnd()<.55?'#E10600':'#fff',l:1})}}
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -374,7 +375,7 @@ $('#rows').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  if(a==='del'){if(L.length<=2){$('#edM').textContent='Χρειάζονται τουλάχιστον 2 κομμάτια.';return}L.splice(i,1)}
  if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];changed(true)});
 $('#add').addEventListener('click',()=>{if(S.slices.length>=16){$('#edM').textContent='Μέχρι 16 κομμάτια.';return}S.slices.push({label:'Νέο δώρο',weight:5,color:'red',icon:'gift',win:true,stock:''});changed(true)});
-document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:el.value;changed(false);if(k==='lite')resize()}));
+document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.k;S[k]=el.type==='checkbox'?el.checked:el.value;changed(false);if(k==='lite'){resize();fitFx()}}));
 $('#pinN').addEventListener('change',e=>{const v=e.target.value.trim();if(/^\d{4,8}$/.test(v)){S.pin=v;save();$('#edM').textContent='Το PIN άλλαξε.'}else $('#edM').textContent='Το PIN θέλει 4–8 ψηφία.'});
 $('#logoF').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
  const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k)||600;c.height=Math.round(im.height*k)||600;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
