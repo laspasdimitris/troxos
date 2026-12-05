@@ -461,7 +461,12 @@ $('#logoF').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return
 $('#logoX').addEventListener('click',()=>{S.logo=null;save();loadLogo();renderSide();build()});
 let rstAt=0;
 $('#rst').addEventListener('click',()=>{const b=$('#rst');if(Date.now()-rstAt>5000){rstAt=Date.now();b.textContent='Σίγουρα; Πάτα ξανά για μηδενισμό';setTimeout(()=>{b.textContent='Μηδενισμός για έναρξη'},5000);return}
- rstAt=0;S.seq=0;S.history=[];S.queue=[];S.stats={since:Date.now(),n:0,by:{}};save();b.textContent='Μηδενισμός για έναρξη';$('#edM').textContent='Έγινε μηδενισμός. Ο επόμενος κωδικός θα είναι #0001. Μηδένισε και το Google Sheet από το μενού «Τροχός».';renderHist()});
+ rstAt=0;S.seq=0;S.history=[];S.queue=[];S.stats={since:Date.now(),n:0,by:{}};save();b.textContent='Μηδενισμός για έναρξη';renderHist();
+ const m=$('#edM'),u=sheetUrl();m.textContent='Έγινε μηδενισμός στον τροχό. Μηδενίζω και το Google Sheet…';
+ if(!u||!window.fetch){m.textContent='Έγινε μηδενισμός στον τροχό. Δεν υπάρχει σύνδεση με Google Sheet.';return}
+ fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'reset',pin:String(S.pin)})}).then(r=>r.text()).then(t=>{t=String(t).trim();
+  m.textContent=t==='reset'?'Έγινε μηδενισμός σε τροχό και Google Sheet. Ο επόμενος κωδικός θα είναι #0001.':t==='denied'?'Ο τροχός μηδενίστηκε, το Sheet όχι: το PIN δεν ταιριάζει με το «PIN μηδενισμού» του Sheet (μενού Τροχός).':'Ο τροχός μηδενίστηκε, το Sheet όχι: ενημέρωσε το Apps Script στη νέα έκδοση.'})
+ .catch(()=>{m.textContent='Ο τροχός μηδενίστηκε, το Sheet όχι: δεν υπάρχει σύνδεση. Μηδένισέ το από το μενού «Τροχός» στο Sheet.'})});
 $('#dflt').addEventListener('click',()=>{S.slices=DEF().slices;changed(true)});
 
 /* ---------- input ---------- */
