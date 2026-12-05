@@ -215,13 +215,13 @@ const P2={};
 const DEF=()=>({
  slices:[
   {label:'Coca-Cola Supercan Zero',weight:20,color:'white',icon:'can',img:'coke',win:true,stock:''},
-  {label:'Δεν κέρδισες αυτή τη φορά',weight:8.34,color:'black',icon:'snow',win:false,stock:''},
+  {label:'Δεν κέρδισες αυτή τη φορά',weight:10,color:'black',icon:'snow',win:false,stock:''},
   {label:'Booster 1 ώρα',weight:12.5,color:'red',icon:'clock',img:'booster',win:true,stock:''},
-  {label:'Δεν κέρδισες αυτή τη φορά',weight:8.33,color:'black',icon:'snow',win:false,stock:''},
+  {label:'Δεν κέρδισες αυτή τη φορά',weight:10,color:'black',icon:'snow',win:false,stock:''},
+  {label:'Monster της επιλογής σου',weight:5,color:'white',icon:'bolt',img:'monster',win:true,stock:''},
+  {label:'Booster 1 ώρα',weight:12.5,color:'red',icon:'clock',img:'booster',win:true,stock:''},
   {label:'Coca-Cola Supercan Zero',weight:20,color:'white',icon:'can',img:'coke',win:true,stock:''},
-  {label:'Monster της επιλογής σου',weight:10,color:'deep',icon:'bolt',img:'monster',win:true,stock:''},
-  {label:'Booster 1 ώρα',weight:12.5,color:'red',icon:'clock',img:'booster',win:true,stock:''},
-  {label:'Δεν κέρδισες αυτή τη φορά',weight:8.33,color:'black',icon:'snow',win:false,stock:''}
+  {label:'Δεν κέρδισες αυτή τη φορά',weight:10,color:'black',icon:'snow',win:false,stock:''}
  ],
  title:'Χριστουγεννιάτικος Τροχός',sub:'Γύρνα τον τροχό και κέρδισε δώρα!',note:'Ρώτα το προσωπικό για τους όρους συμμετοχής.',loc:'Εύοσμος',
  sizeByWeight:false,iconsOnly:true,sound:true,lite:true,m3:1,seq:0,queue:[],sheetUrl:'',stats:{since:0,n:0,by:{}},pin:'2512',logo:null,history:[]
@@ -229,7 +229,7 @@ const DEF=()=>({
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.slices))S=Object.assign(DEF(),j)}catch(e){}
 S.lite=true;S.m3=1;
-if(!S.m4){S.slices=DEF().slices;S.m4=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(!S.m5){S.slices=DEF().slices;S.m4=1;S.m5=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S.slices.forEach(x=>{if(!x.img)x.img=/coca/i.test(x.label)?'coke':/monster/i.test(x.label)?'monster':/booster/i.test(x.label)?'booster':''});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){const m=$('#edM');if(m)m.textContent='Δεν αποθηκεύτηκε (πιθανώς πολύ μεγάλο logo).';return false}}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -303,8 +303,7 @@ function buildLayers(){
  c.lineWidth=R*.028;c.strokeStyle='#E10600';c.beginPath();c.arc(0,0,R*1.115,0,TAU);c.stroke();
  c.lineWidth=R*.006;c.strokeStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(0,0,R*1.13,0,TAU);c.stroke();
  L=layer();top=L[0];c=L[1];
- const gl=c.createLinearGradient(0,-R,0,R*.2);gl.addColorStop(0,'rgba(255,255,255,.16)');gl.addColorStop(1,'rgba(255,255,255,0)');c.save();c.beginPath();c.ellipse(0,-R*.38,R*.9,R*.6,0,0,TAU);c.clip();c.fillStyle=gl;c.beginPath();c.arc(0,0,R,0,TAU);c.fill();c.restore();
- c.lineWidth=R*.012;c.strokeStyle='#fff';c.beginPath();c.arc(0,0,R,0,TAU);c.stroke();
+  c.lineWidth=R*.012;c.strokeStyle='#fff';c.beginPath();c.arc(0,0,R,0,TAU);c.stroke();
  const hr=R*.22;c.beginPath();c.arc(0,0,hr,0,TAU);const hg=c.createRadialGradient(-hr*.3,-hr*.4,0,0,0,hr);hg.addColorStop(0,'#2a2a2a');hg.addColorStop(1,'#020202');c.fillStyle=hg;c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=R*.06;c.fill();c.shadowBlur=0;
  c.lineWidth=R*.018;c.strokeStyle='#fff';c.stroke();c.beginPath();c.arc(0,0,hr*.86,0,TAU);c.strokeStyle='#E10600';c.lineWidth=R*.01;c.stroke();
  if(logoImg){const k=Math.min(hr*1.35/logoImg.width,hr*1.1/logoImg.height);c.drawImage(logoImg,-logoImg.width*k/2,-logoImg.height*k/2,logoImg.width*k,logoImg.height*k)}
