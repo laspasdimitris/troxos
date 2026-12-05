@@ -74,7 +74,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
   <h1 id="ttl">Χριστουγεννιάτικος <span>Τροχός</span></h1>
   <p class="sub" id="sub">Γύρνα τον τροχό και κέρδισε δώρα!</p>
   <ul class="prizes" id="prz"></ul>
-  <button class="cta" id="go">Πάτα <kbd>1</kbd> ή <kbd>OK</kbd></button>
+  <button class="cta" id="go">ΠΑΤΑ ΤΟ <kbd>1</kbd></button>
   <p class="note" id="nt">Ρώτα το προσωπικό για τους όρους συμμετοχής.</p>
  </section>
 </main>
@@ -114,7 +114,7 @@ footer{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-con
 .card.lose .code{background:#2a2a2a;color:#fff;font-size:clamp(18px,2vw,34px)}
 .card .hint{color:#777;font-size:clamp(13px,1.1vw,18px);margin-top:1.2em}
 </style>
-<div class="ov" id="ov" hidden><div class="card" id="card"><div id="ovI"></div><div class="ct"><p class="k" id="ovK"></p><h2 id="ovT"></h2><p class="code" id="ovC"></p><p id="ovS"></p><p class="hint">Πάτα 1 ή OK για συνέχεια</p></div></div></div>
+<div class="ov" id="ov" hidden><div class="card" id="card"><div id="ovI"></div><div class="ct"><p class="k" id="ovK"></p><h2 id="ovT"></h2><p class="code" id="ovC"></p><p id="ovS"></p><p class="hint">Πάτα το 1 για συνέχεια</p></div></div></div>
 
 <style>
 .md{position:fixed;top:0;left:0;right:0;bottom:0;z-index:40;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -477,6 +477,7 @@ document.addEventListener('keydown',e=>{
  if(setOpen){if(e.key==='Escape')closeSet();return}
  if(e.repeat)return;
  if(SPIN.includes(e.key)||e.keyCode===13||e.keyCode===23||e.keyCode===32||e.keyCode===49||e.keyCode===97){e.preventDefault();act();return}
+ if(e.key==='9'||e.keyCode===57||e.keyCode===105){e.preventDefault();if(!spin){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}location.reload()}return}
  const k=e.key.toLowerCase();if(k==='f'||k==='φ')fs();else if(k==='m'||k==='μ')snd();else if(k==='s'||k==='σ')openSet();else if(k==='escape')closeOv();
 });
 cv.addEventListener('click',act);$('#go').addEventListener('click',e=>{e.currentTarget.blur();act()});$('#ov').addEventListener('click',act);
