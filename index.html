@@ -27,7 +27,7 @@ button,input,select{font:inherit;color:inherit}
 #fx{z-index:30}
 main{position:relative;z-index:1;height:100vh;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:2vw;padding:max(64px,7vh) 4vw 6vh}
 #ww{height:88vh;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(225,6,0,.38),rgba(225,6,0,.08) 70%,transparent)}
-#wheel{cursor:pointer;display:block;touch-action:manipulation}
+#wheel{cursor:pointer;display:block;touch-action:manipulation;outline:none!important;-webkit-tap-highlight-color:transparent}
 .side{display:flex;flex-direction:column;gap:2.6vh;max-width:640px}
 .brand{display:flex;align-items:center;gap:.8em;flex-wrap:wrap}
 .wm{font-weight:900;font-size:clamp(28px,3.4vw,58px);letter-spacing:-.04em;line-height:1}
@@ -384,7 +384,7 @@ function deco(){
  const box=(x,b,w,h,f,rb)=>'<g><rect x="'+x+'" y="'+(b-h)+'" width="'+w+'" height="'+h+'" rx="4" fill="'+f+'"/><rect x="'+(x-3)+'" y="'+(b-h)+'" width="'+(w+6)+'" height="'+(h*.22)+'" rx="3" fill="'+f+'" stroke="rgba(0,0,0,.25)"/>'+
   '<rect x="'+(x+w/2-w*.07)+'" y="'+(b-h)+'" width="'+(w*.14)+'" height="'+h+'" fill="'+rb+'"/><ellipse cx="'+(x+w/2-w*.16)+'" cy="'+(b-h-h*.09)+'" rx="'+(w*.17)+'" ry="'+(h*.11)+'" fill="none" stroke="'+rb+'" stroke-width="'+(w*.07)+'" transform="rotate(-20 '+(x+w/2-w*.16)+' '+(b-h-h*.09)+')"/>'+
   '<ellipse cx="'+(x+w/2+w*.16)+'" cy="'+(b-h-h*.09)+'" rx="'+(w*.17)+'" ry="'+(h*.11)+'" fill="none" stroke="'+rb+'" stroke-width="'+(w*.07)+'" transform="rotate(20 '+(x+w/2+w*.16)+' '+(b-h-h*.09)+')"/></g>';
- o+=box(1030,1072,62,52,'#E10600','#fff')+box(1088,1072,44,64,'#f2f2f2','#E10600')+box(925,1074,48,38,'#1c1c1c','#E10600')+box(1585,1070,58,48,'#f2f2f2','#E10600')+box(1530,1072,46,40,'#E10600','#fff');
+ o+=box(1030,1072,62,52,'#E10600','#fff')+box(1088,1072,44,64,'#f2f2f2','#E10600')+box(925,1074,48,38,'#1c1c1c','#E10600');
  $('#deco').innerHTML=o;
 }
 function fitFx(){gar();VW=innerWidth;VH=innerHeight}
@@ -415,7 +415,7 @@ setInterval(sendQ,30000);
 
 /* ---------- settings ---------- */
 function openSet(){if(spin)return;closeOv();setOpen=true;$('#md').hidden=false;$('#pinV').hidden=false;$('#edV').hidden=true;$('#pinI').value='';$('#pinM').textContent='';setTimeout(()=>$('#pinI').focus(),50)}
-function closeSet(){setOpen=false;$('#md').hidden=true;cv.focus()}
+function closeSet(){setOpen=false;$('#md').hidden=true;if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
 function pcts(){const tot=S.slices.reduce((a,s)=>a+(s.stock===0?0:Math.max(0,+s.weight||0)),0);return S.slices.map(s=>tot?((s.stock===0?0:Math.max(0,+s.weight||0))/tot*100):0)}
 function renderEd(){
  const P=pcts();
