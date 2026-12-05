@@ -215,13 +215,13 @@ const P2={};
 const DEF=()=>({
  slices:[
   {label:'Coca-Cola Supercan Zero',weight:20,color:'white',icon:'can',img:'coke',win:true,stock:''},
-  {label:'Δεν κέρδισες αυτή τη φορά',weight:10,color:'black',icon:'snow',win:false,stock:''},
-  {label:'Booster 1 ώρα',weight:15,color:'red',icon:'clock',win:true,stock:''},
-  {label:'Monster της επιλογής σου',weight:5,color:'deep',icon:'bolt',img:'monster',win:true,stock:''},
-  {label:'Coca-Cola Supercan Zero',weight:20,color:'white',icon:'can',win:true,stock:''},
-  {label:'Δεν κέρδισες αυτή τη φορά',weight:10,color:'black',icon:'snow',win:false,stock:''},
-  {label:'Booster 1 ώρα',weight:15,color:'red',icon:'clock',win:true,stock:''},
-  {label:'Monster της επιλογής σου',weight:5,color:'deep',icon:'bolt',win:true,stock:''}
+  {label:'Δεν κέρδισες αυτή τη φορά',weight:8.34,color:'black',icon:'snow',win:false,stock:''},
+  {label:'Booster 1 ώρα',weight:12.5,color:'red',icon:'clock',img:'booster',win:true,stock:''},
+  {label:'Δεν κέρδισες αυτή τη φορά',weight:8.33,color:'black',icon:'snow',win:false,stock:''},
+  {label:'Coca-Cola Supercan Zero',weight:20,color:'white',icon:'can',img:'coke',win:true,stock:''},
+  {label:'Monster της επιλογής σου',weight:10,color:'deep',icon:'bolt',img:'monster',win:true,stock:''},
+  {label:'Booster 1 ώρα',weight:12.5,color:'red',icon:'clock',img:'booster',win:true,stock:''},
+  {label:'Δεν κέρδισες αυτή τη φορά',weight:8.33,color:'black',icon:'snow',win:false,stock:''}
  ],
  title:'Χριστουγεννιάτικος Τροχός',sub:'Γύρνα τον τροχό και κέρδισε δώρα!',note:'Ρώτα το προσωπικό για τους όρους συμμετοχής.',loc:'Εύοσμος',
  sizeByWeight:false,iconsOnly:true,sound:true,lite:true,m3:1,seq:0,queue:[],sheetUrl:'',stats:{since:0,n:0,by:{}},pin:'2512',logo:null,history:[]
@@ -229,6 +229,7 @@ const DEF=()=>({
 let S=DEF();
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.slices))S=Object.assign(DEF(),j)}catch(e){}
 S.lite=true;S.m3=1;
+if(!S.m4){S.slices=DEF().slices;S.m4=1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S.slices.forEach(x=>{if(!x.img)x.img=/coca/i.test(x.label)?'coke':/monster/i.test(x.label)?'monster':/booster/i.test(x.label)?'booster':''});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){const m=$('#edM');if(m)m.textContent='Δεν αποθηκεύτηκε (πιθανώς πολύ μεγάλο logo).';return false}}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
