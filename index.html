@@ -505,7 +505,7 @@ document.addEventListener('keydown',e=>{
  if(setOpen){if(e.key==='Escape')closeSet();return}
  if(e.repeat)return;
  if(SPIN.includes(e.key)||e.keyCode===13||e.keyCode===23||e.keyCode===32||e.keyCode===49||e.keyCode===97){e.preventDefault();act();return}
- if(e.key==='9'||e.keyCode===57||e.keyCode===105){e.preventDefault();if(!spin){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}location.reload()}return}
+ if(e.key==='9'||e.keyCode===57||e.keyCode===105){e.preventDefault();if(!spin){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}try{location.replace(location.pathname+'?v='+Date.now())}catch(x){location.reload()}}return}
  const k=e.key.toLowerCase();if(k==='f'||k==='φ')fs();else if(k==='m'||k==='μ')snd();else if(k==='s'||k==='σ')openSet();else if(k==='escape')closeOv();
 });
 cv.addEventListener('click',act);$('#go').addEventListener('click',e=>{e.currentTarget.blur();act()});$('#ov').addEventListener('click',act);
